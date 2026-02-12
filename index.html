@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Be My Valentine</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* RESET */
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+    position: fixed;
+    background: radial-gradient(circle at center, #ffb3d9 0%, #ff2e74 70%, #ff0055 100%);
+}
+
+/* CARTE CENTRALE */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    perspective: 1000px;
+}
+
+.card {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(15px);
+    padding: 50px 30px;
+    border-radius: 25px;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    z-index: 10;
+    width: 90%;
+    max-width: 420px;
+    transition: all 0.8s ease;
+}
+
+.card.zoom-out {
+    transform: scale(2);
+    opacity: 0;
+    pointer-events: none;
+}
+
+h1 {
+    font-family: 'Great Vibes', cursive;
+    color: white;
+    font-size: 3.2rem;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+}
+
+/* BOUTONS */
+.btn-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    height: 60px;
+}
+
+button {
+    padding: 15px 35px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+#yesBtn {
+    background: white;
+    color: #ff2e74;
+    transition: transform 0.2s;
+}
+
+#yesBtn:hover { transform: scale(1.1); }
+
+/* BOUTON NO */
+#noBtn {
+    background: #c9184a;
+    color: white;
+    position: fixed;
+    z-index: 999;
+    top: 50%;
+    left: calc(50% + 80px); 
+    transform: translate(-50%, -50%);
+    transition: none;
+}
+
+/* MESSAGE FINAL */
+.message {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: white;
+    font-size: 3rem;
+    font-family: 'Great Vibes', cursive;
+    z-index: 1000;
+    width: 100%;
+}
+
+/* COEURS FLOTTANTS */
+.bg-heart {
+    position: absolute;
+    bottom: -50px;
+    pointer-events: none;
+    animation: floatUp 5s linear infinite;
+    z-index: 1;
+}
+
+@keyframes floatUp {
+    to { transform: translateY(-120vh); opacity: 0; }
+}
+
+/* CONFETTIS */
+.confetti {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: confetti-fall 1s forwards;
+}
+
+@keyframes confetti-fall {
+    0% { transform: translate(0,0); opacity: 1; }
+    100% { transform: translate(var(--x), var(--y)); opacity: 0; }
+}
+
+/* PETALES 🌸 */
+.petal {
+    position: absolute;
+    top: -20px;
+    font-size: 20px;
+    pointer-events: none;
+    animation: fall 6s linear forwards;
+    z-index: 2;
+}
+
+@keyframes fall {
+    0% { transform: translateX(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateX(50px) translateY(100vh) rotate(360deg); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="card">
+    <h1>Will you be my Valentine?</h1>
+    <div class="btn-container">
+        <button id="yesBtn">Yes 💖</button>
+    </div>
+</div>
+
+<button id="noBtn">No</button>
+
+<div class="message" id="message">
+    I'm the luckiest man in the world<br>thank you my love 💕
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const card = document.getElementById("card");
+const message = document.getElementById("message");
+
+// BOUTON NO - reste toujours à l'écran
+function moveNoButton() {
+    const randomX = Math.floor(Math.random() * 75) + 10; 
+    const randomY = Math.floor(Math.random() * 75) + 10; 
+    noBtn.style.left = randomX + "vw";
+    noBtn.style.top = randomY + "vh";
+    noBtn.style.transform = "translate(-50%, -50%)";
+}
+
+noBtn.addEventListener("mouseover", moveNoButton);
+noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); moveNoButton(); });
+
+// COEURS FLOTTANTS
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("bg-heart");
+    heart.innerHTML = "💖";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+    heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 400);
+
+// CONFETTIS
+function createConfetti(x, y) {
+    const colors = ["#ffffff", "#ffd6e0", "#ff4e8d", "#ffe066", "#cdb4db"];
+    for(let i=0; i<60; i++){
+        const conf = document.createElement("div");
+        conf.classList.add("confetti");
+        conf.style.backgroundColor = colors[Math.floor(Math.random()*colors.length)];
+        const angle = Math.random() * 2 * Math.PI;
+        const dist = Math.random() * 150 + 50;
+        conf.style.setProperty('--x', Math.cos(angle) * dist + 'px');
+        conf.style.setProperty('--y', Math.sin(angle) * dist + 'px');
+        conf.style.left = x + 'px';
+        conf.style.top = y + 'px';
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(), 1000);
+    }
+}
+
+// PETALES 🌸
+function createPetal() {
+    const petal = document.createElement('div');
+    petal.classList.add('petal');
+    petal.innerHTML = '🌸';
+    petal.style.left = Math.random() * 100 + 'vw';
+    petal.style.fontSize = (Math.random() * 20 + 15) + 'px';
+    document.body.appendChild(petal);
+    setTimeout(()=>petal.remove(), 6000);
+}
+setInterval(createPetal, 400);
+
+// BOUTON YES
+yesBtn.addEventListener("click", (e) => {
+    createConfetti(e.clientX, e.clientY);
+    card.classList.add("zoom-out");
+    noBtn.style.display = "none";
+    setTimeout(() => {
+        card.style.display = "none";
+        message.style.display = "block";
+        setInterval(createHeart, 150);
+        setInterval(createPetal, 300); // plus de pétales à la fin
+    }, 700);
+});
+</script>
+
+</body>
+</html>
